@@ -82,12 +82,21 @@ def game_dates():
                 dates[r["contest_id"]] = date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
     return dates
 
+def season_lines(f, season_label):
+    """The file's header, then only the lines that name the season, read in large blocks: the other seasons' rows are
+    skipped without being parsed, which makes one season's pass several times faster. (Plays have no line breaks
+    inside a field; a row that did would be dropped here.)"""
+    yield f.readline()
+    for line in f:
+        if season_label in line:
+            yield line
+
 def contests(season_label):
     """Yields (contest id, rows) one game at a time, in the order the file has them."""
     path = os.path.join(SOURCE_DIR, "play_by_play.csv")
     current, rows = None, []
-    with open(path, encoding="utf-8", errors="replace", newline="") as f:
-        for r in csv.DictReader(f):
+    with open(path, encoding="utf-8", errors="replace", newline="", buffering=64 * 1024 * 1024) as f:
+        for r in csv.DictReader(season_lines(f, season_label)):
             if r["season"] != season_label: continue
             if r["contest_id"] != current:
                 if rows: yield current, rows
