@@ -2,13 +2,13 @@
 window.STRONGSIDE_SEASONS = [
  {
   "label": "2026-27",
-  "pre": "dashboard_2627.html",
+  "pre": "dashboard.html",
   "full": null
  },
  {
   "label": "2025-26",
-  "pre": "dashboard.html",
-  "full": "dashboard_full.html"
+  "pre": "dashboard_2526.html",
+  "full": "dashboard_2526_full.html"
  },
  {
   "label": "2024-25",

@@ -20,10 +20,10 @@ import Kenstat
 #   this / last: the roster files it reads (roster_2026.json ...)   neutral_from: Kenstat's fallback date
 #   spreads: whether this is the current season (the name is left from the Spread report, since removed from the site)
 SEASONS = {
-    # 2026-27, in progress: its own page for now (dashboard.html stays 2025-26 until it is made the current season)
-    "2627": {"label": "2026-27", "teams": "data/seasons/2627", "page": "dashboard_2627.html", "data": "2627/", "this": 2027, "last": 2026,
+    # 2026-27, in progress: the current season, on dashboard.html (its data files stay in "2627/")
+    "2627": {"label": "2026-27", "teams": "data/seasons/2627", "page": "dashboard.html", "data": "2627/", "this": 2027, "last": 2026,
              "neutral_from": "2027/03/08", "spreads": True, "before": "data/seasons/2526"},
-    "2526": {"label": "2025-26", "teams": "data/seasons/2526", "page": "dashboard.html", "data": "", "this": 2026, "last": 2025,
+    "2526": {"label": "2025-26", "teams": "data/seasons/2526", "page": "dashboard_2526.html", "data": "", "this": 2026, "last": 2025,
              "neutral_from": "2026/03/09", "spreads": True, "before": "data/seasons/2425"},
     "2425": {"label": "2024-25", "teams": "data/seasons/2425", "page": "dashboard_2425.html", "data": "2425/", "this": 2025, "last": 2024,
              "neutral_from": "2025/03/10", "spreads": False},
@@ -58,7 +58,7 @@ for code in ("2526", "2425", "2324", "2223", "2122", "2021", "1819", "1718", "16
     SEASONS[code + "f"] = dict(SEASONS[code], teams=f"data/seasons/{code} full", page=page.replace(".html", "_full.html"),
                                data=code + "f/", spreads=False, view="full", base=code)
     SEASONS[code]["full"] = code + "f"
-CURRENT_SEASON = "2526"
+CURRENT_SEASON = "2627"
 SEASON_KEY = next((arg for arg in sys.argv[1:] if arg in SEASONS), CURRENT_SEASON)
 SEASON = SEASONS[SEASON_KEY]
 # The other modules copy these when they are loaded, so they are set first
@@ -145,7 +145,10 @@ def get_team_record_data(team_folder_name, team_path):
     return wins, losses
 
 def get_season_label():
-    """Season name from the game dates, e.g. '2025-26'."""
+    """Season name, e.g. '2025-26': the season's own label (a season still in its first calendar year, like 2026-27
+    in November, would otherwise read '2026' from its game dates), else from the game dates."""
+    if SEASON.get("label"):
+        return SEASON["label"]
     for root, dirs, files in os.walk(TEAMS_FOLDER):
         if JSON_FILENAME in files:
             try:
