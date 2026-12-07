@@ -54,9 +54,9 @@ every season: last season's are copied from 2025-26, this season's from `collect
 
 To build or update it:
 1. Collect the season's stats.ncaa.org files with the scraper in `data/ncaa stats` (run from that folder):
-   `python ncaa_scraper.py --refresh-season 2026-2027`. `--refresh-season` opens every team's page again, so the
-   games played since the last run are found (without it, teams already in `game_list.csv` are skipped); games
-   already collected are still skipped.
+   `python ncaa_scraper.py` (or its Run button). A season still being played is refreshed: every team's page is
+   opened again, so the games played since the last run are found; games already collected are still skipped.
+   `--refresh-season <season>` does the same for any other season.
 2. Build: `python tools/build_from_ncaa_stats.py 2627` (games and box scores, then ESPN shot spots, then the
    stats.ncaa.org play-by-play, rosters, and the page `dashboard/dashboard_2627.html`).
 
