@@ -59,7 +59,8 @@ To build or update it:
    off), so the games played since the last run are found; games already collected are still skipped.
    `--refresh-season <season>` does the same for any other season.
 2. Build: `python tools/build_from_ncaa_stats.py 2627` (games and box scores, then ESPN shot spots, then the
-   stats.ncaa.org play-by-play, rosters, and the page `dashboard/dashboard_2627.html`).
+   stats.ncaa.org play-by-play, rosters, and the page `dashboard/dashboard.html`).
 
-2026-27 has its own page for now; `dashboard.html` stays 2025-26 until 2026-27 is made the current season in
-`dashboard/main.py` (`CURRENT_SEASON`). The season has no full-season view until its postseason.
+2026-27 is the current season (`CURRENT_SEASON` in `dashboard/main.py`), so it is on `dashboard.html`, the page the
+site opens on; its data files stay in `dashboard/2627/`. 2025-26 moved to `dashboard_2526.html` and
+`dashboard_2526_full.html`. The season has no full-season view until its postseason.
