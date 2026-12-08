@@ -6,6 +6,9 @@ TEAM = {}
 for j, r in enumerate(rows):
     for sd in "HL":
         d = {b: float(F[f"{sd} {b}"][j]) for b in BASES}; d["seed"] = r["s" + sd]; TEAM[(r["s"], kk(r[sd]))] = d
+# 2021 Oregon: its Round 1 game was a no-contest, so it has no Round 1 row; its season measures were recomputed the same
+# way (m359_oregon.py: play-type and big-height percentiles, star usage from its Round of 32 pre-game inputs, program wins)
+TEAM[("2020-21", "Oregon")] = json.load(open(os.path.join(H, "m359_oregon.json")))
 t = open(os.path.join(H, "m242_bracket_in.js"), encoding="utf-8").read(); BI = json.loads(t[t.index("{"):t.rstrip().rstrip(";").rindex("}") + 1]); SEASONS = sorted(BI)
 LOCK = ["L-H star_usage_rate", "H pt_d_share Post-Up", "L pt_ppp Inside Out", "L-H pt_ppp Pick & Pop", "H pt_ppp Big Cut & Roll",
         "L pt_d_ppp Transition", "H ftr", "H exp", "L pt_share Mid-Range", "L pt_share Post-Up", "L-H big_height", "H pt_d_ppp High-Low",

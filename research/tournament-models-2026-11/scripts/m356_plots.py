@@ -2,7 +2,7 @@ import os, sys, re, json, numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 import m354_load as A, m355_r32 as B
 B.X32 = np.load("m357_X22.npy"); B.IN32 = B.IN32 + ["L coach car_s16", "L-H coach rec5_s16"]
-OUT = sys.argv[1]
+OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 BLUE, ORANGE, GRAY, INK, MUTED = "#2f6db5", "#d9822b", "#9aa3ad", "#1f2328", "#5b636b"
 plt.rcParams.update({"font.family": "Arial", "font.size": 10, "axes.edgecolor": "#c9ced4", "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
                      "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": "#eceff2", "grid.linewidth": .8, "axes.axisbelow": True})
@@ -63,15 +63,16 @@ def pca(X, y, names, title, fn, prob):
     ax3.set_title("Loadings, first 4 components (red = rises with the component, blue = falls)", loc="left", fontsize=11, color=INK)
     fig.suptitle(title, x=.01, ha="left", fontsize=13, color=INK, fontweight="bold"); fig.tight_layout(rect=(0, 0, 1, .96)); fig.savefig(os.path.join(OUT, fn), dpi=150); plt.close(fig)
     return pve, r_up, Vt, n80
-res = {}
-for key, X, y, w, lam, names, lab in (("r64", A.X64, A.y64, A.w64, 30.0, A.IN64, "Round of 64 Upset Model (31 inputs, 511 games 2010-2026)"),
-                                      ("r32", B.X32, B.y32, B.w32, 10.0, B.IN32, "Round of 32 Upset Model (22 inputs, 255 games 2010-2026)")):
-    coef, drop, base = importance(X, y, w, lam, names, lab + " - variable importance", f"{key}_importance.png")
-    pve, r_up, Vt, n80 = pca(X, y, names, lab + " - PCA of its inputs", f"{key}_pca.png", None)
-    o = np.argsort(-np.abs(coef))
-    print(f"\n== {key}: fit-all AUC {base:.3f}; PCs for 80%: {n80}/{len(names)}; PC1 {pve[0]:.1%} PC2 {pve[1]:.1%}")
-    print("  top weights:", [(nice(names[i]), round(float(coef[i]), 2), round(float(drop[i] * 100), 1)) for i in o[:8]])
-    print("  PCs most tied to upsets:", [(k + 1, round(float(r_up[k]), 2), f"{pve[k]:.0%}") for k in np.argsort(-np.abs(r_up))[:4]])
-    for k in range(2): print(f"  PC{k + 1} top:", [(nice(names[i]), round(float(Vt[k, i]), 2)) for i in np.argsort(-np.abs(Vt[k]))[:5]])
-    res[key] = {"inputs": names, "weights": coef.tolist(), "perm_auc_drop": drop.tolist(), "pve": pve.tolist(), "r_upset": r_up.tolist()}
-json.dump(res, open(os.path.join(OUT, "pca_importance.json"), "w"), indent=1)
+if __name__ == "__main__":
+    res = {}
+    for key, X, y, w, lam, names, lab in (("r64", A.X64, A.y64, A.w64, 30.0, A.IN64, "Round of 64 Upset Model (31 inputs, 511 games 2010-2026)"),
+                                          ("r32", B.X32, B.y32, B.w32, 10.0, B.IN32, "Round of 32 Upset Model (22 inputs, 256 games 2010-2026)")):
+        coef, drop, base = importance(X, y, w, lam, names, lab + " - variable importance", f"{key}_importance.png")
+        pve, r_up, Vt, n80 = pca(X, y, names, lab + " - PCA of its inputs", f"{key}_pca.png", None)
+        o = np.argsort(-np.abs(coef))
+        print(f"\n== {key}: fit-all AUC {base:.3f}; PCs for 80%: {n80}/{len(names)}; PC1 {pve[0]:.1%} PC2 {pve[1]:.1%}")
+        print("  top weights:", [(nice(names[i]), round(float(coef[i]), 2), round(float(drop[i] * 100), 1)) for i in o[:8]])
+        print("  PCs most tied to upsets:", [(k + 1, round(float(r_up[k]), 2), f"{pve[k]:.0%}") for k in np.argsort(-np.abs(r_up))[:4]])
+        for k in range(2): print(f"  PC{k + 1} top:", [(nice(names[i]), round(float(Vt[k, i]), 2)) for i in np.argsort(-np.abs(Vt[k]))[:5]])
+        res[key] = {"inputs": names, "weights": coef.tolist(), "perm_auc_drop": drop.tolist(), "pve": pve.tolist(), "r_upset": r_up.tolist()}
+    json.dump(res, open(os.path.join(OUT, "pca_importance.json"), "w"), indent=1)
